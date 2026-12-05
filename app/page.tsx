@@ -302,7 +302,7 @@ function RecordDialog({ mode, st, pw, onUnauthorized, onClose, onDone }: { mode:
                 <div className="grp">{g}</div>
                 <div className="sizes">
                   {st.sizes.filter((z) => z.group === g).map((z) => (
-                    <button key={z.label} className={`size ${!custom && label === z.label ? "sel" : ""}`} onClick={() => { setLabel(z.label); setCustom(false); }}>{z.label}</button>
+                    <button key={z.label} className={`size ${!custom && label === z.label ? "sel" : ""}`} onClick={() => { setLabel(z.label); setCustom(false); }}>{z.label}{!z.label.includes(String(z.volumeMl)) && <><br /><small>{z.volumeMl}ml</small></>}</button>
                   ))}
                 </div>
               </div>
