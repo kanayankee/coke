@@ -5,34 +5,39 @@ export const UNDO_WINDOW_MS = 10 * 60_000;
 const DOW = ["月", "火", "水", "木", "金", "土", "日"];
 const STREAK_MILESTONES = [3, 7, 14, 30, 60, 100];
 
+/** 「本」は500mlペット換算(小数1桁)。上限の判定は丸める前のmlで行う */
+export const BOTTLE_ML = 500;
+export const toBottles = (ml: number) => Math.round((ml / BOTTLE_ML) * 10) / 10;
+
 /** 開始週からの全週の上限・実績・クリア可否を、記録と設定から決定的に計算する */
 export function computeWeeks(logs: Log[], s: Settings, rows: WeekRow[], nowMs: number): WeekResult[] {
   const startDay = parseDayKey(s.programStart);
   const wk = (d: number) => weekStartDay(d, startDay);
   const curWeek = wk(dayIndex(nowMs));
   const override = new Map(rows.filter((r) => r.limit != null).map((r) => [r.weekStart, r.limit as number]));
-  const counts = new Map<number, number>();
+  const weekMlMap = new Map<number, number>();
   for (const l of logs) {
     if (l.deleted || l.type !== "drink") continue;
     const w = wk(dayIndex(l.at));
-    counts.set(w, (counts.get(w) ?? 0) + 1);
+    weekMlMap.set(w, (weekMlMap.get(w) ?? 0) + l.volumeMl);
   }
   const out: WeekResult[] = [];
   let prevLimit: number | null = null;
   let prevStage = 0;
   let prevCleared: boolean | null = null;
-  let prevActual = 0;
+  let prevMl = 0;
   for (let wd = startDay; wd <= curWeek; wd += 7) {
     const key = dayKey(wd);
     const k = (wd - startDay) / 7;
-    const actual = counts.get(wd) ?? 0;
+    const ml = weekMlMap.get(wd) ?? 0;
     const completed = wd < curWeek;
     let limit: number | null = null;
     let stage = 0;
     if (k >= 1) {
       let computed: number;
       if (k === 1) {
-        computed = Math.max(s.finalGoalPerWeek, prevActual - s.stepDown);
+        // 上限は整数。計測週の換算本数を切り上げてから下げる
+        computed = Math.max(s.finalGoalPerWeek, Math.ceil(prevMl / BOTTLE_ML) - s.stepDown);
         stage = 1;
       } else if (prevCleared) {
         computed = Math.max(s.finalGoalPerWeek, (prevLimit as number) - s.stepDown);
@@ -43,12 +48,12 @@ export function computeWeeks(logs: Log[], s: Settings, rows: WeekRow[], nowMs: n
       }
       limit = override.get(key) ?? computed;
     }
-    const cleared = completed && limit != null ? actual <= limit : null;
-    out.push({ weekStart: key, stage, limit, actual: completed ? actual : counts.get(wd) ?? 0, cleared, completed });
+    const cleared = completed && limit != null ? ml <= limit * BOTTLE_ML : null;
+    out.push({ weekStart: key, stage, limit, actual: toBottles(ml), cleared, completed });
     prevLimit = limit;
     prevStage = stage;
     prevCleared = cleared;
-    prevActual = actual;
+    prevMl = ml;
   }
   return out;
 }
@@ -75,11 +80,13 @@ export function buildStatus(logs: Log[], sizes: SizeDef[], s: Settings, rows: We
   const cur = weeks.find((w) => w.weekStart === dayKey(curWeek));
 
   const weekDrinks = drinks.filter((l) => wk(dayIndex(l.at)) === curWeek);
-  const count = weekDrinks.length;
+  const weekMl = weekDrinks.reduce((a, l) => a + l.volumeMl, 0);
+  const count = toBottles(weekMl);
   const daysLeft = curWeek + 7 - today;
   const limit = cur?.limit ?? null;
-  const remaining = limit == null ? null : Math.max(0, limit - count);
-  const allowanceToday = limit == null ? null : Math.max(0, Math.floor((limit - count) / daysLeft));
+  const leftMl = limit == null ? null : limit * BOTTLE_ML - weekMl;
+  const remaining = leftMl == null ? null : Math.max(0, toBottles(leftMl));
+  const allowanceToday = leftMl == null ? null : Math.max(0, Math.floor(leftMl / BOTTLE_ML / daysLeft));
 
   const graduated = isGraduated(weeks, s);
   const state: PublicStatus["state"] = !cur ? "before" : graduated ? "graduated" : limit == null ? "measuring" : "active";
@@ -96,10 +103,10 @@ export function buildStatus(logs: Log[], sizes: SizeDef[], s: Settings, rows: We
       : null;
 
   const perDay = new Map<number, number>();
-  for (const l of drinks) perDay.set(dayIndex(l.at), (perDay.get(dayIndex(l.at)) ?? 0) + 1);
+  for (const l of drinks) perDay.set(dayIndex(l.at), (perDay.get(dayIndex(l.at)) ?? 0) + l.volumeMl);
   const daily = Array.from({ length: 14 }, (_, i) => {
     const d = today - 13 + i;
-    return { date: dayKey(d), count: perDay.get(d) ?? 0 };
+    return { date: dayKey(d), count: toBottles(perDay.get(d) ?? 0) };
   });
 
   // 直近14日の記録(新しい順)。容量はmlでなく本分で見せる
@@ -124,7 +131,7 @@ export function buildStatus(logs: Log[], sizes: SizeDef[], s: Settings, rows: We
     return {
       date: dayKey(d),
       label: DOW[(((d + 3) % 7) + 7) % 7],
-      drinks: perDay.get(d) ?? 0,
+      drinks: toBottles(perDay.get(d) ?? 0),
       skips: skipsPerDay.get(d) ?? 0,
       isToday: d === today,
       isFuture: d > today,
@@ -135,7 +142,6 @@ export function buildStatus(logs: Log[], sizes: SizeDef[], s: Settings, rows: We
   const monthKey = dayKey(today).slice(0, 7);
   const monthDrinks = drinks.filter((l) => dayKey(dayIndex(l.at)).startsWith(monthKey));
   const sum = (ls: Log[], f: (l: Log) => number) => ls.reduce((a, l) => a + f(l), 0);
-  const weekMl = sum(weekDrinks, (l) => l.volumeMl);
   const monthMl = sum(monthDrinks, (l) => l.volumeMl);
 
   const prevWeek = weeks.length >= 2 ? weeks[weeks.length - 2] : null;

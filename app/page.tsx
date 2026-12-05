@@ -58,7 +58,7 @@ export default function Home() {
 
   const today = st.daily[13];
   const yest = st.daily[12];
-  const d = today.count - yest.count;
+  const d = Math.round((today.count - yest.count) * 10) / 10;
   const diffText = d < 0 ? `昨日より${-d}本少ない` : d === 0 ? "昨日と同じペース" : `昨日より${d}本多め（今日はまだ途中）`;
   const dayLabel = (day: string) => (day === today.date ? "今日" : day === yest.date ? "昨日" : fmtDay(day));
   const max = Math.max(3, ...st.daily.map((d) => d.count));
@@ -79,7 +79,7 @@ export default function Home() {
 
       <section className="card hero">
         <p className="big">{headline}</p>
-        <div className="nums"><b>{st.count}</b> 本{st.limit != null && <> ／ 上限 <b>{st.limit}</b> 本</>}</div>
+        <div className="nums"><b>{st.count}</b> 本{st.limit != null && <> ／ 上限 <b>{st.limit}</b> 本</>} <small>（500mlペット換算）</small></div>
         {st.limit != null && <div className="bar"><i style={{ width: `${pct}%`, background: barColor(st.count, st.limit) }} /></div>}
         <div className="chips">
           {st.allowanceToday != null && <span className="chip">今日の目安：あと {st.allowanceToday} 本まで</span>}

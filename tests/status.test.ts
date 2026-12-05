@@ -101,3 +101,19 @@ describe("日別ビュー", () => {
     expect(JSON.stringify(st.entries)).not.toContain("ml");
   });
 });
+
+describe("500mlペット換算", () => {
+  const ml = (at: string, v: number): Log => ({ ...drink(at), volumeMl: v });
+  const S3: Settings = { ...S, programStart: "2026-11-30", finalGoalPerWeek: 3 };
+  const logs = [ml("2026-12-03T12:00:00+09:00", 300), ml("2026-12-04T01:00:00+09:00", 200), ml("2026-12-04T13:00:00+09:00", 420), ml("2026-12-05T22:00:00+09:00", 500)];
+  it("4回でも1420mlなら2.8本", () => {
+    const st = buildStatus(logs, [], S3, [], t("2026-12-06T12:00:00+09:00"));
+    expect(st.count).toBe(2.8);
+    expect(st.daily.reduce((a, d) => a + d.count, 0)).toBeCloseTo(2.8);
+  });
+  it("クリア判定は丸める前のml(1510mlは上限3本を超える)", () => {
+    const s = { ...S3, programStart: "2026-11-23" };
+    const w = computeWeeks([...logs, ml("2026-12-06T12:00:00+09:00", 90)], s, [{ weekStart: "2026-11-30", stage: 1, limit: 3, actual: null, cleared: null }], t("2026-12-08T12:00:00+09:00"));
+    expect(w[1]).toMatchObject({ actual: 3, cleared: false });
+  });
+});
