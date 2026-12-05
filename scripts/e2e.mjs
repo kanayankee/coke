@@ -11,7 +11,7 @@ const base = "http://localhost:3100";
 const post = async (p, b) => { const r = await fetch(base + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }); return [r.status, await r.json()]; };
 const rows = async () => (await api.spreadsheets.values.get({ spreadsheetId: SID, range: "logs_dev!A2:G" })).data.values ?? [];
 
-let [s, j] = await post("/api/log", { password: "wrong", kind: "drink", sizeLabel: "ペット 500" });
+let [s, j] = await post("/api/log", { password: "wrong", kind: "drink", sizeLabel: "ペットボトル 500" });
 console.log("wrong pw ->", s, j.error, "rows:", (await rows()).length);
 [s, j] = await post("/api/log", { password: pw, kind: "drink", sizeLabel: "マクド L" });
 console.log("record ->", s, "count", j.count, "last", j.lastDrink?.label, j.lastDrink?.size, "undo", !!j.undo, "rows:", (await rows()).length);

@@ -5,7 +5,7 @@ export const UNDO_WINDOW_MS = 10 * 60_000;
 const DOW = ["月", "火", "水", "木", "金", "土", "日"];
 const STREAK_MILESTONES = [3, 7, 14, 30, 60, 100];
 
-/** 「本」は500mlペット換算(小数1桁)。上限の判定は丸める前のmlで行う */
+/** 「本」は500mlペットボトル換算(小数1桁)。上限の判定は丸める前のmlで行う */
 export const BOTTLE_ML = 500;
 export const toBottles = (ml: number) => Math.round((ml / BOTTLE_ML) * 10) / 10;
 

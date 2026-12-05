@@ -14,7 +14,7 @@ function ago(fromMs: number, now: number) {
   return h < 48 ? `${h}時間前` : `${Math.floor(h / 24)}日前`;
 }
 const yen = (n: number) => `¥${n.toLocaleString("ja-JP")}`;
-// 容量は500mlペット換算の「本分」で表示する
+// 容量は500mlペットボトル換算の「本分」で表示する
 const eq = (ml: number) => `${(ml / 500).toFixed(1)}本分`;
 
 function barColor(count: number, limit: number | null) {
@@ -79,7 +79,7 @@ export default function Home() {
 
       <section className="card hero">
         <p className="big">{headline}</p>
-        <div className="nums"><b>{st.count}</b> 本{st.limit != null && <> ／ 上限 <b>{st.limit}</b> 本</>} <small>（500mlペット換算）</small></div>
+        <div className="nums"><b>{st.count}</b> 本{st.limit != null && <> ／ 上限 <b>{st.limit}</b> 本</>} <small>（500mlペットボトル換算）</small></div>
         {st.limit != null && <div className="bar"><i style={{ width: `${pct}%`, background: barColor(st.count, st.limit) }} /></div>}
         <div className="chips">
           {st.allowanceToday != null && <span className="chip">今日の目安：あと {st.allowanceToday} 本まで</span>}
@@ -109,7 +109,7 @@ export default function Home() {
 
       <div className="row2" style={{ marginBottom: 12 }}>
         <section className="card"><h2>連続ゼロ日数</h2><div className="stat">{st.zeroStreak}<small>日</small></div></section>
-        <section className="card"><h2>今週の合計（500mlペット換算）</h2><div className="stat">{(st.totals.weekMl / 500).toFixed(1)}<small>本分</small></div></section>
+        <section className="card"><h2>今週の合計（500mlペットボトル換算）</h2><div className="stat">{(st.totals.weekMl / 500).toFixed(1)}<small>本分</small></div></section>
       </div>
 
       <section className="card">

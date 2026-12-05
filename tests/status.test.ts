@@ -5,7 +5,7 @@ import type { Log, Settings } from "@/lib/types";
 const S: Settings = { recordPassword: "x", programStart: "2026-11-16", finalGoalPerWeek: 2, stepDown: 1, sugarGPer100ml: 11, graduateWeeks: 2 };
 const t = (s: string) => Date.parse(s);
 let n = 0;
-const drink = (at: string): Log => ({ id: String(n++), at: t(at), type: "drink", size: "ペット 500", volumeMl: 500, createdAt: t(at), deleted: false });
+const drink = (at: string): Log => ({ id: String(n++), at: t(at), type: "drink", size: "ペットボトル 500", volumeMl: 500, createdAt: t(at), deleted: false });
 
 describe("ステージ進行", () => {
   // 計測週(11/16週)に5本 → 11/23週の上限は4
@@ -102,7 +102,7 @@ describe("日別ビュー", () => {
   });
 });
 
-describe("500mlペット換算", () => {
+describe("500mlペットボトル換算", () => {
   const ml = (at: string, v: number): Log => ({ ...drink(at), volumeMl: v });
   const S3: Settings = { ...S, programStart: "2026-11-30", finalGoalPerWeek: 3 };
   const logs = [ml("2026-12-03T12:00:00+09:00", 300), ml("2026-12-04T01:00:00+09:00", 200), ml("2026-12-04T13:00:00+09:00", 420), ml("2026-12-05T22:00:00+09:00", 500)];
