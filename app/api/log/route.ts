@@ -37,7 +37,9 @@ export async function POST(req: Request) {
     } else {
       size = "skip";
     }
-    await appendLog({ at, type: kind, size, volumeMl });
+    // RAWで書き込むので、=で始まる文字列も数式にはならない
+    const excuse = kind === "drink" ? String(body.excuse ?? "").trim().slice(0, 100) : "";
+    await appendLog({ at, type: kind, size, volumeMl, excuse });
     invalidate();
     return NextResponse.json(await getStatus(true));
   } catch (e) {

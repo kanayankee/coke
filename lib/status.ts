@@ -121,6 +121,7 @@ export function buildStatus(logs: Log[], sizes: SizeDef[], s: Settings, rows: We
         time: `${p.hour}:${String(p.minute).padStart(2, "0")}`,
         type: l.type,
         size: l.type === "skip" ? "我慢した" : l.size === "custom" ? `自由入力（${(l.volumeMl / 500).toFixed(1)}本分）` : l.size,
+        excuse: l.excuse ?? "",
       };
     });
 
@@ -169,7 +170,7 @@ export function buildStatus(logs: Log[], sizes: SizeDef[], s: Settings, rows: We
     allowanceToday,
     skipsThisWeek: live.filter((l) => l.type === "skip" && wk(dayIndex(l.at)) === curWeek).length,
     zeroStreak,
-    lastDrink: last ? { atMs: last.at, label: fmtJst(last.at), size: last.size, volumeMl: last.volumeMl } : null,
+    lastDrink: last ? { atMs: last.at, label: fmtJst(last.at), size: last.size, volumeMl: last.volumeMl, excuse: last.excuse ?? "" } : null,
     undo,
     daily,
     entries,

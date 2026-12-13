@@ -6,7 +6,7 @@ const auth = new google.auth.JWT({ email: key.client_email, key: key.private_key
 const api = google.sheets({ version: "v4", auth });
 const spreadsheetId = process.env.SPREADSHEET_ID || "1ffT8GH1Ox_m7gwY1Bp_aHaVTFsMKIzZfGrkNusQBpKc";
 const apply = process.argv[3] === "--apply";
-for (const [name, range] of [["logs", "A2:G"], ["logs_dev", "A2:G"], ["weeks", "A2:E"], ["weeks_dev", "A2:E"]]) {
+for (const [name, range] of [["logs", "A2:H"], ["logs_dev", "A2:H"], ["weeks", "A2:E"], ["weeks_dev", "A2:E"]]) {
   const v = await api.spreadsheets.values.get({ spreadsheetId, range: `${name}!${range}` });
   console.log(name, "データ行:", (v.data.values ?? []).length);
   if (apply && name.endsWith("_dev") && (v.data.values ?? []).length) {

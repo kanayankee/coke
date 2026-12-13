@@ -72,3 +72,5 @@ label.chk { display:flex; align-items:center; gap:8px; font-size:14px; margin:10
 .rec .rd { width:96px; color:var(--sub); flex-shrink:0; }
 .entry time { font-weight:700; margin-right:4px; }
 .entry.skip { color:var(--green); font-weight:600; }
+.excuse { display:block; color:var(--sub); font-size:13px; font-weight:400; margin-top:2px; overflow-wrap:anywhere; }
+.rec .entry { min-width:0; }

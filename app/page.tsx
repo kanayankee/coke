@@ -103,6 +103,7 @@ export default function Home() {
             <div className="when">{st.lastDrink.label}</div>
             <div className="ago">（{ago(st.lastDrink.atMs, now)}）</div>
             <div className="sz">{st.lastDrink.size === "custom" ? `自由入力（${eq(st.lastDrink.volumeMl)}）` : st.lastDrink.size}</div>
+            {st.lastDrink.excuse && <div className="excuse">言い訳：{st.lastDrink.excuse}</div>}
           </>
         ) : <div className="when">まだ記録がありません</div>}
       </section>
@@ -199,7 +200,7 @@ export default function Home() {
 }
 
 function EntryRow({ e }: { e: PublicStatus["entries"][number] }) {
-  return <span className={`entry ${e.type}`}><time>{e.time}</time> {e.size}</span>;
+  return <span className={`entry ${e.type}`}><time>{e.time}</time> {e.size}{e.excuse && <span className="excuse">言い訳：{e.excuse}</span>}</span>;
 }
 
 function StoryButton() {
@@ -260,6 +261,7 @@ function RecordDialog({ mode, st, pw, onUnauthorized, onClose, onDone }: { mode:
   const [custom, setCustom] = useState(false);
   const [ml, setMl] = useState("");
   const [at, setAt] = useState("");
+  const [excuse, setExcuse] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const needSize = mode === "drink" || mode === "late";
@@ -274,6 +276,7 @@ function RecordDialog({ mode, st, pw, onUnauthorized, onClose, onDone }: { mode:
       password: pw,
       kind: mode === "skip" ? "skip" : "drink",
       ...(needSize ? (custom ? { volumeMl: Number(ml) } : { sizeLabel: label }) : {}),
+      ...(needSize && excuse.trim() ? { excuse: excuse.trim() } : {}),
       ...(mode === "late" ? { at: new Date(at + ":00+09:00").getTime() } : {}),
     };
     try {
@@ -312,6 +315,12 @@ function RecordDialog({ mode, st, pw, onUnauthorized, onClose, onDone }: { mode:
               <button className={`size ${custom ? "sel" : ""}`} onClick={() => setCustom(true)}>その他</button>
               {custom && <input type="number" inputMode="numeric" placeholder="ml" value={ml} onChange={(e) => setMl(e.target.value)} style={{ marginTop: 0 }} />}
             </div>
+          </>
+        )}
+        {needSize && (
+          <>
+            <div className="grp">言い訳（任意・友達にも見えます）</div>
+            <input type="text" value={excuse} maxLength={100} onChange={(e) => setExcuse(e.target.value)} placeholder="例：暑かったから" />
           </>
         )}
         {msg && <div className="err">{msg}</div>}

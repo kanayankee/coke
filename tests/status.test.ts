@@ -117,3 +117,12 @@ describe("500mlペットボトル換算", () => {
     expect(w[1]).toMatchObject({ actual: 3, cleared: false });
   });
 });
+
+describe("言い訳", () => {
+  it("記録リストと最後に飲んだ記録に出る。無ければ空文字", () => {
+    const logs = [drink("2026-11-17T12:00:00+09:00"), { ...drink("2026-11-18T12:00:00+09:00"), excuse: "暑かった" }];
+    const st = buildStatus(logs, [], S, [], t("2026-11-18T13:00:00+09:00"));
+    expect(st.entries.map((e) => e.excuse)).toEqual(["暑かった", ""]);
+    expect(st.lastDrink?.excuse).toBe("暑かった");
+  });
+});

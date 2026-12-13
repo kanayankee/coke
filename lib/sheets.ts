@@ -41,7 +41,7 @@ export type SheetData = { logs: Log[]; sizes: SizeDef[]; settings: Settings; wee
 export async function loadAll(): Promise<SheetData> {
   const res = await sheets().spreadsheets.values.batchGet({
     spreadsheetId: ID(),
-    ranges: [`${LOGS()}!A2:G`, "sizes!A2:E", "settings!A2:B", `${WEEKS()}!A2:E`],
+    ranges: [`${LOGS()}!A2:H`, "sizes!A2:E", "settings!A2:B", `${WEEKS()}!A2:E`],
     valueRenderOption: "UNFORMATTED_VALUE",
   });
   const [lg, sz, st, wk] = (res.data.valueRanges ?? []).map((r) => (r.values ?? []) as Cell[][]);
@@ -56,6 +56,7 @@ export async function loadAll(): Promise<SheetData> {
       volumeMl: num(r[4]),
       createdAt: Date.parse(str(r[5])) || Date.parse(str(r[1])),
       deleted: bool(r[6]),
+      excuse: str(r[7]),
     }))
     .filter((l) => !Number.isNaN(l.at));
 
@@ -88,16 +89,16 @@ export async function loadAll(): Promise<SheetData> {
 }
 
 /** logs シートに1行追記する(削除・並べ替えはしない) */
-export async function appendLog(input: { at: number; type: "drink" | "skip"; size: string; volumeMl: number }) {
+export async function appendLog(input: { at: number; type: "drink" | "skip"; size: string; volumeMl: number; excuse?: string }) {
   const id = randomUUID();
   const now = Date.now();
   await sheets().spreadsheets.values.append({
     spreadsheetId: ID(),
-    range: `${LOGS()}!A:G`,
+    range: `${LOGS()}!A:H`,
     valueInputOption: "RAW",
     insertDataOption: "INSERT_ROWS",
     requestBody: {
-      values: [[id, toJstIso(input.at), input.type, input.size, input.volumeMl, toJstIso(now), "FALSE"]],
+      values: [[id, toJstIso(input.at), input.type, input.size, input.volumeMl, toJstIso(now), "FALSE", input.excuse ?? ""]],
     },
   });
   return id;

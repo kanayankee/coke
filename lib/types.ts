@@ -6,6 +6,7 @@ export type Log = {
   volumeMl: number;
   createdAt: number;
   deleted: boolean;
+  excuse?: string; // 言い訳(任意・飲んだ記録のみ)
 };
 
 export type SizeDef = { group: string; label: string; volumeMl: number; priceYen: number; order: number };
@@ -42,10 +43,10 @@ export type PublicStatus = {
   allowanceToday: number | null;
   skipsThisWeek: number;
   zeroStreak: number;
-  lastDrink: { atMs: number; label: string; size: string; volumeMl: number } | null;
+  lastDrink: { atMs: number; label: string; size: string; volumeMl: number; excuse: string } | null;
   undo: { until: number; label: string } | null;
   daily: { date: string; count: number }[];
-  entries: { atMs: number; day: string; time: string; type: "drink" | "skip"; size: string }[];
+  entries: { atMs: number; day: string; time: string; type: "drink" | "skip"; size: string; excuse: string }[];
   weekDays: { date: string; label: string; drinks: number; skips: number; isToday: boolean; isFuture: boolean }[];
   history: WeekResult[];
   totals: { weekMl: number; monthMl: number; weekYen: number; monthYen: number; weekSugarG: number; monthSugarG: number; hasPrices: boolean };

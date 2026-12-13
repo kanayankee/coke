@@ -9,7 +9,7 @@ const key = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const auth = new google.auth.JWT({ email: key.client_email, key: key.private_key, scopes: ["https://www.googleapis.com/auth/spreadsheets"] });
 const api = google.sheets({ version: "v4", auth });
 
-const LOG_HEADER = ["id", "at", "type", "size", "volume_ml", "created_at", "deleted"];
+const LOG_HEADER = ["id", "at", "type", "size", "volume_ml", "created_at", "deleted", "excuse"];
 const WEEK_HEADER = ["week_start", "stage", "limit", "actual", "cleared"];
 const tabs = {
   logs: [LOG_HEADER],
